@@ -86,11 +86,6 @@ const Login = () => {
             </Link>
           </p>
 
-          <div className="mt-6 rounded-lg bg-slate-50 p-3 text-center text-xs text-slate-500">
-            <p className="font-semibold text-slate-600">Demo accounts</p>
-            <p>Admin: admin@trackmygov.com / Admin@12345</p>
-            <p>User: user@trackmygov.com / User@12345</p>
-          </div>
         </div>
       </div>
     </div>
