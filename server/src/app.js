@@ -12,16 +12,29 @@ const app = express();
 // --- Security & core middleware ---------------------------------------------
 app.use(helmet());
 
-// CORS — allow the configured client origin(s).
+// CORS — allow the configured client origin(s) and any vercel.app subdomains.
 const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((o) => o.trim());
+
+// Ensure the main prod URL is always allowed
+if (!allowedOrigins.includes('https://trackmygov.vercel.app')) {
+  allowedOrigins.push('https://trackmygov.vercel.app');
+}
 
 app.use(
   cors({
     origin: (origin, callback) => {
       // Allow non-browser tools (no origin) and whitelisted origins.
-      if (!origin || allowedOrigins.includes(origin)) return callback(null, true);
+      if (!origin) return callback(null, true);
+      
+      const isAllowed = allowedOrigins.includes(origin) || 
+                        origin.endsWith('.vercel.app') || 
+                        origin.startsWith('http://localhost:');
+                        
+      if (isAllowed) {
+        return callback(null, true);
+      }
       return callback(new Error(`CORS: origin ${origin} not allowed`));
     },
     credentials: true,
