@@ -21,6 +21,7 @@ import AdminDashboard from './pages/admin/AdminDashboard.jsx';
 import ManageRepresentatives from './pages/admin/ManageRepresentatives.jsx';
 import ManageDepartments from './pages/admin/ManageDepartments.jsx';
 import ManageLocations from './pages/admin/ManageLocations.jsx';
+import AIConsole from './pages/admin/AIConsole.jsx';
 
 const App = () => (
   <BookmarkProvider>
@@ -76,6 +77,14 @@ const App = () => (
           element={
             <ProtectedRoute adminOnly>
               <ManageLocations />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/ai-assistant"
+          element={
+            <ProtectedRoute adminOnly>
+              <AIConsole />
             </ProtectedRoute>
           }
         />

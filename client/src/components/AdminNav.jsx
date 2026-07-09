@@ -5,6 +5,7 @@ const tabs = [
   { to: '/admin/representatives', label: 'Representatives' },
   { to: '/admin/departments', label: 'Departments' },
   { to: '/admin/locations', label: 'Locations' },
+  { to: '/admin/ai-assistant', label: 'AI Assistant ⚡' },
 ];
 
 const linkClass = ({ isActive }) =>
