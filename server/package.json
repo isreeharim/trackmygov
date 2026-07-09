@@ -1,6 +1,9 @@
 {
   "name": "trackmygov-server",
   "version": "1.0.0",
+  "engines": {
+    "node": "20.x"
+  },
   "description": "TrackMyGov backend - REST API for exploring government information",
   "main": "src/index.js",
   "type": "module",
