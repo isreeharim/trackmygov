@@ -17,10 +17,17 @@ const allowedOrigins = (process.env.CLIENT_URL || 'http://localhost:5173')
   .split(',')
   .map((o) => o.trim());
 
-// Ensure the main prod URL is always allowed
-if (!allowedOrigins.includes('https://trackmygov.vercel.app')) {
-  allowedOrigins.push('https://trackmygov.vercel.app');
-}
+// Ensure the main prod URLs are always allowed
+const defaultAllowed = [
+  'https://trackmygov.vercel.app',
+  'https://trackmygov.sreeharim.site',
+  'https://www.trackmygov.sreeharim.site'
+];
+defaultAllowed.forEach(url => {
+  if (!allowedOrigins.includes(url)) {
+    allowedOrigins.push(url);
+  }
+});
 
 app.use(
   cors({
