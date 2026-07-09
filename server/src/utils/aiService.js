@@ -115,8 +115,10 @@ export const parseInstructionWithAI = async (promptText) => {
     required: ["actions"]
   };
 
+  const prompt = `${systemInstructions}\n\nUser request: "${promptText}"`;
+
   const response = await model.generateContent({
-    contents: `${systemInstructions}\n\nUser request: "${promptText}"`,
+    contents: [{ role: 'user', parts: [{ text: prompt }] }],
     generationConfig: {
       responseMimeType: "application/json",
       responseSchema: schema,
