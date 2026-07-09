@@ -1,15 +1,15 @@
-import { GoogleGenAI } from '@google/generative-ai';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 import 'dotenv/config';
 
 // Initialize Gemini API
 const apiKey = process.env.GEMINI_API_KEY;
-let ai;
+let genAI;
 let model;
 
 if (apiKey) {
-  ai = new GoogleGenAI({ apiKey });
+  genAI = new GoogleGenerativeAI(apiKey);
   // We use gemini-1.5-flash which is fast, lightweight, and has a great free tier
-  model = ai.getGenerativeModel({ model: 'gemini-1.5-flash' });
+  model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
 }
 
 /**
