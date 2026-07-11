@@ -36,13 +36,13 @@ const resolveParentId = async (parentSearch) => {
  * @access Admin
  */
 export const executeAICommand = asyncHandler(async (req, res) => {
-  const { prompt } = req.body;
+  const { prompt, model: aiModel } = req.body;
   if (!prompt) {
     return res.status(400).json({ success: false, message: 'Prompt is required.' });
   }
 
-  // 1. Get structured instructions from Gemini
-  const actions = await parseInstructionWithAI(prompt);
+  // 1. Get structured instructions from AI
+  const actions = await parseInstructionWithAI(prompt, aiModel);
   const log = [];
 
   // 2. Process actions sequentially

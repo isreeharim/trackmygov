@@ -9,8 +9,14 @@ const SUGGESTIONS = [
   { label: 'Delete Local Body', prompt: 'Delete Aluva Municipality from the database.' }
 ];
 
+const MODELS = [
+  { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nvidia Nemotron 550B (Free)' },
+  { id: 'openai/gpt-oss-120b:free', label: 'OpenAI GPT OSS 120B (Free)' }
+];
+
 const AIConsole = () => {
   const [prompt, setPrompt] = useState('');
+  const [selectedModel, setSelectedModel] = useState(MODELS[0].id);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -24,7 +30,7 @@ const AIConsole = () => {
     setResult(null);
 
     try {
-      const response = await adminApi.aiAssistant(prompt);
+      const response = await adminApi.aiAssistant(prompt, selectedModel);
       setResult(response);
     } catch (err) {
       setError(err.message || 'AI Command execution failed.');
@@ -43,8 +49,33 @@ const AIConsole = () => {
           <div>
             <h2 className="text-lg font-bold text-slate-800">AI Database Assistant</h2>
             <p className="text-sm text-slate-500">
-              Type actions in natural language. Gemini AI will analyze your query, check schemas, resolve parent IDs, and automatically execute the database operations.
+              Type actions in natural language. The selected AI model will analyze your query, check schemas, resolve parent IDs, and automatically execute the database operations.
             </p>
+          </div>
+
+          {/* Model Switcher Buttons */}
+          <div>
+            <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Select AI Model</label>
+            <div className="flex flex-col sm:flex-row gap-2">
+              {MODELS.map((m) => {
+                const isActive = selectedModel === m.id;
+                return (
+                  <button
+                    key={m.id}
+                    onClick={() => setSelectedModel(m.id)}
+                    className={`flex-1 rounded-lg border px-4 py-2.5 text-xs font-semibold transition-all text-left sm:text-center ${
+                      isActive
+                        ? 'border-brand-600 bg-brand-50 text-brand-700 shadow-sm'
+                        : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+                    }`}
+                    type="button"
+                    disabled={loading}
+                  >
+                    {m.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           <form onSubmit={handleRunCommand} className="space-y-4">
@@ -60,7 +91,7 @@ const AIConsole = () => {
             </div>
 
             <div className="flex justify-between items-center">
-              <span className="text-xs text-slate-400">⚡ Powered by Gemini 1.5 Flash</span>
+              <span className="text-xs text-slate-400">⚡ Powered by OpenRouter</span>
               <button
                 type="submit"
                 className="btn-primary flex items-center gap-2 px-5 py-2"
@@ -105,7 +136,7 @@ const AIConsole = () => {
             {loading && (
               <div className="flex items-center gap-2 text-brand-400">
                 <span className="animate-pulse">●</span>
-                <span>Gemini parsing prompt and resolving schema parents...</span>
+                <span>OpenRouter parsing prompt and resolving schema parents...</span>
               </div>
             )}
 

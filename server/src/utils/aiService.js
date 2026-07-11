@@ -10,7 +10,7 @@ const modelName = 'nvidia/nemotron-3-ultra-550b-a55b:free';
  * @param {string} promptText - The user instruction
  * @returns {Promise<Array>} - List of structured actions to execute
  */
-export const parseInstructionWithAI = async (promptText) => {
+export const parseInstructionWithAI = async (promptText, aiModel = 'nvidia/nemotron-3-ultra-550b-a55b:free') => {
   if (!apiKey) {
     throw new Error('OPENROUTER_API_KEY environment variable is not defined or configured.');
   }
@@ -71,7 +71,7 @@ export const parseInstructionWithAI = async (promptText) => {
       'X-Title': 'TrackMyGov'
     },
     body: JSON.stringify({
-      model: modelName,
+      model: aiModel,
       messages: [
         { role: 'system', content: systemInstructions },
         { role: 'user', content: promptText }

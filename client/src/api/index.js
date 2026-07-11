@@ -75,5 +75,5 @@ export const bookmarkApi = {
 export const adminApi = {
   stats: () => api.get('/admin/stats').then((r) => r.data),
   users: () => api.get('/admin/users').then((r) => r.data),
-  aiAssistant: (prompt) => api.post('/admin/ai-assistant', { prompt }).then((r) => r.data),
+  aiAssistant: (prompt, model) => api.post('/admin/ai-assistant', { prompt, model }).then((r) => r.data),
 };
