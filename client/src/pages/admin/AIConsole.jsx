@@ -40,7 +40,21 @@ const AIConsole = () => {
       setLoading(false);
     }
   };
-
+  const formatError = (errString) => {
+    try {
+      if (errString.includes('{')) {
+        const startIdx = errString.indexOf('{');
+        const jsonStr = errString.substring(startIdx);
+        const parsed = JSON.parse(jsonStr);
+        if (parsed.error?.message) {
+          return parsed.error.message;
+        }
+      }
+    } catch (e) {
+      // ignore
+    }
+    return errString;
+  };
   return (
     <div>
       <AdminNav />
@@ -143,8 +157,13 @@ const AIConsole = () => {
             )}
 
             {error && (
-              <div className="text-rose-400">
-                <span>[ERROR] {error}</span>
+              <div className="text-rose-400 space-y-1">
+                <span>[ERROR] {formatError(error)}</span>
+                {error.includes('429') && (
+                  <p className="text-xs text-amber-400 mt-1 italic">
+                    Tip: Free OpenRouter models are heavily rate-limited under shared keys. Try executing the command again in a few seconds, or switch to another free model.
+                  </p>
+                )}
               </div>
             )}
 

@@ -62,6 +62,22 @@ export const parseInstructionWithAI = async (promptText, aiModel = 'nvidia/nemot
     }
   `;
 
+  const requestBody = {
+    model: aiModel,
+    messages: [
+      { role: 'system', content: systemInstructions },
+      { role: 'user', content: promptText }
+    ],
+    temperature: 0.1
+  };
+
+  // Only request JSON response format if not using tencent/hy3:free
+  if (aiModel !== 'tencent/hy3:free') {
+    requestBody.response_format = {
+      type: 'json_object'
+    };
+  }
+
   const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
     method: 'POST',
     headers: {
@@ -70,17 +86,7 @@ export const parseInstructionWithAI = async (promptText, aiModel = 'nvidia/nemot
       'HTTP-Referer': 'https://trackmygov.sreeharim.site',
       'X-Title': 'TrackMyGov'
     },
-    body: JSON.stringify({
-      model: aiModel,
-      messages: [
-        { role: 'system', content: systemInstructions },
-        { role: 'user', content: promptText }
-      ],
-      response_format: {
-        type: 'json_object'
-      },
-      temperature: 0.1
-    })
+    body: JSON.stringify(requestBody)
   });
 
   if (!response.ok) {
@@ -90,6 +96,11 @@ export const parseInstructionWithAI = async (promptText, aiModel = 'nvidia/nemot
 
   const result = await response.json();
   const content = result.choices[0].message.content;
-  const parsed = JSON.parse(content);
+  
+  // Extract JSON if model wraps it in markdown code blocks
+  const jsonMatch = content.match(/```json?\s*([\s\S]*?)\s*```/i);
+  const jsonText = jsonMatch ? jsonMatch[1] : content;
+  
+  const parsed = JSON.parse(jsonText.trim());
   return parsed.actions;
 };
