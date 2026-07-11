@@ -1,26 +1,18 @@
-import { GoogleGenerativeAI } from '@google/generative-ai';
 import 'dotenv/config';
 
-// Initialize Gemini API
-const apiKey = process.env.GEMINI_API_KEY;
-let genAI;
-let model;
-
-if (apiKey) {
-  genAI = new GoogleGenerativeAI(apiKey);
-  // We use gemini-1.5-flash which is fast, lightweight, and has a great free tier
-  model = genAI.getGenerativeModel({ model: 'gemini-1.5-flash' });
-}
+// OpenRouter configuration
+const apiKey = process.env.OPENROUTER_API_KEY;
+const modelName = 'nvidia/nemotron-3-ultra-550b-a55b:free';
 
 /**
  * Translates natural language requests into structured DB operations.
- * Uses Gemini's JSON Schema feature.
+ * Uses OpenRouter's OpenAI-compatible JSON mode endpoint.
  * @param {string} promptText - The user instruction
  * @returns {Promise<Array>} - List of structured actions to execute
  */
 export const parseInstructionWithAI = async (promptText) => {
-  if (!model) {
-    throw new Error('GEMINI_API_KEY environment variable is not defined or configured.');
+  if (!apiKey) {
+    throw new Error('OPENROUTER_API_KEY environment variable is not defined or configured.');
   }
 
   const systemInstructions = `
@@ -33,98 +25,71 @@ export const parseInstructionWithAI = async (promptText) => {
        and reference the specific location ID.
        
     You can return one or multiple actions in sequence. Ensure correct order (e.g., create parent before child).
+
+    You MUST respond with a valid JSON object matching this exact schema structure:
+    {
+      "actions": [
+        {
+          "action": "CREATE" | "UPDATE" | "DELETE",
+          "model": "Country" | "State" | "District" | "LocalBody" | "Representative" | "Department",
+          "query": { "name": "string", "email": "string", "level": "string" },
+          "data": {
+            "name": "string",
+            "code": "string",
+            "capital": "string",
+            "headquarters": "string",
+            "type": "string",
+            "population": 0,
+            "description": "string",
+            "flagUrl": "string",
+            "position": "string",
+            "level": "country" | "state" | "district" | "localBody",
+            "party": "string",
+            "constituency": "string",
+            "photoUrl": "string",
+            "email": "string",
+            "phone": "string",
+            "bio": "string",
+            "isActive": true,
+            "category": "string",
+            "head": "string",
+            "website": "string",
+            "address": "string"
+          },
+          "parentSearch": { "model": "Country" | "State" | "District" | "LocalBody", "name": "string" }
+        }
+      ]
+    }
   `;
 
-  // Schema structure for the response JSON
-  const schema = {
-    type: "OBJECT",
-    properties: {
-      actions: {
-        type: "ARRAY",
-        description: "List of database operations to perform in order.",
-        items: {
-          type: "OBJECT",
-          properties: {
-            action: {
-              type: "STRING",
-              enum: ["CREATE", "UPDATE", "DELETE"]
-            },
-            model: {
-              type: "STRING",
-              enum: ["Country", "State", "District", "LocalBody", "Representative", "Department"]
-            },
-            // Used for finding existing records to UPDATE or DELETE, or finding parents for CREATE
-            query: {
-              type: "OBJECT",
-              description: "Query fields (like name, email, level) to locate existing record.",
-              properties: {
-                name: { type: "STRING" },
-                email: { type: "STRING" },
-                level: { type: "STRING", enum: ["country", "state", "district", "localBody"] }
-              }
-            },
-            // The data payload for CREATE or UPDATE
-            data: {
-              type: "OBJECT",
-              description: "Fields to insert or update. For CREATE, supply all required fields for that model. Do not include ID fields.",
-              properties: {
-                name: { type: "STRING" },
-                code: { type: "STRING" }, // Country code (2 chars)
-                capital: { type: "STRING" }, // Country/State capital
-                headquarters: { type: "STRING" }, // District headquarters
-                type: { type: "STRING" }, // State (State/Union Territory) or LocalBody type
-                population: { type: "NUMBER" },
-                description: { type: "STRING" },
-                flagUrl: { type: "STRING" },
-                
-                // Representative fields
-                position: { type: "STRING" },
-                level: { type: "STRING", enum: ["country", "state", "district", "localBody"] },
-                party: { type: "STRING" },
-                constituency: { type: "STRING" },
-                photoUrl: { type: "STRING" },
-                email: { type: "STRING" },
-                phone: { type: "STRING" },
-                bio: { type: "STRING" },
-                isActive: { type: "BOOLEAN" },
-
-                // Department fields
-                category: { type: "STRING" },
-                head: { type: "STRING" },
-                website: { type: "STRING" },
-                address: { type: "STRING" }
-              }
-            },
-            // Specify how to find the parent reference (for CREATE actions of State/District/LocalBody/Representative/Department)
-            parentSearch: {
-              type: "OBJECT",
-              properties: {
-                model: {
-                  type: "STRING",
-                  enum: ["Country", "State", "District", "LocalBody"]
-                },
-                name: { type: "STRING", description: "Name of the parent location to search for." }
-              },
-              required: ["model", "name"]
-            }
-          },
-          required: ["action", "model"]
-        }
-      }
+  const response = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${apiKey}`,
+      'HTTP-Referer': 'https://trackmygov.sreeharim.site',
+      'X-Title': 'TrackMyGov'
     },
-    required: ["actions"]
-  };
-
-  const prompt = `${systemInstructions}\n\nUser request: "${promptText}"`;
-
-  const response = await model.generateContent({
-    contents: [{ role: 'user', parts: [{ text: prompt }] }],
-    generationConfig: {
-      responseMimeType: "application/json",
-      responseSchema: schema,
-    }
+    body: JSON.stringify({
+      model: modelName,
+      messages: [
+        { role: 'system', content: systemInstructions },
+        { role: 'user', content: promptText }
+      ],
+      response_format: {
+        type: 'json_object'
+      },
+      temperature: 0.1
+    })
   });
 
-  const parsed = JSON.parse(response.response.text());
+  if (!response.ok) {
+    const errorText = await response.text();
+    throw new Error(`OpenRouter API error: ${errorText}`);
+  }
+
+  const result = await response.json();
+  const content = result.choices[0].message.content;
+  const parsed = JSON.parse(content);
   return parsed.actions;
 };
