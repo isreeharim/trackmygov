@@ -10,6 +10,7 @@ const SUGGESTIONS = [
 ];
 
 const MODELS = [
+  { id: 'openrouter/free', label: 'OpenRouter Auto (Free - Recommended)' },
   { id: 'nvidia/nemotron-3-ultra-550b-a55b:free', label: 'Nvidia Nemotron 550B (Free)' },
   { id: 'openai/gpt-oss-120b:free', label: 'OpenAI GPT OSS 120B (Free)' },
   { id: 'tencent/hy3:free', label: 'Tencent Hunyuan 3 (Free)' },
@@ -72,7 +73,7 @@ const AIConsole = () => {
           {/* Model Switcher Buttons */}
           <div>
             <label className="text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2 block">Select AI Model</label>
-            <div className="grid gap-2 grid-cols-1 sm:grid-cols-2">
+            <div className="flex flex-wrap gap-2">
               {MODELS.map((m) => {
                 const isActive = selectedModel === m.id;
                 return (
